@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="图片筛选规则" android:textSize="16sp" android:textStyle="bold"
+            android:textColor="@color/text" android:paddingBottom="8dp" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="格式" android:textSize="13sp" android:textColor="@color/text" />
+        <Spinner android:id="@+id/spFmt" android:layout_width="match_parent" android:layout_height="46dp"
+            android:entries="@array/formats" />
+
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:paddingTop="8dp">
+            <EditText android:id="@+id/etMinW" android:layout_width="0dp" android:layout_height="46dp"
+                android:layout_weight="1" android:hint="最小宽" android:inputType="number"
+                android:textSize="14sp" />
+            <EditText android:id="@+id/etMinH" android:layout_width="0dp" android:layout_height="46dp"
+                android:layout_weight="1" android:hint="最小高" android:inputType="number"
+                android:textSize="14sp" android:layout_marginStart="8dp" />
+            <EditText android:id="@+id/etMinKb" android:layout_width="0dp" android:layout_height="46dp"
+                android:layout_weight="1" android:hint="最小KB" android:inputType="number"
+                android:textSize="14sp" android:layout_marginStart="8dp" />
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="保存目录" android:textSize="13sp" android:textColor="@color/text"
+            android:paddingTop="12dp" />
+        <TextView android:id="@+id/tvDir" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="未选择（默认存到 下载/图片探索浏览器）" android:textSize="12sp"
+            android:textColor="@color/muted" android:paddingTop="4dp" />
+        <Button android:id="@+id/btnPickDir" android:layout_width="match_parent" android:layout_height="46dp"
+            android:text="选择保存目录" android:textSize="14sp" />
+
+        <Button android:id="@+id/btnSaveSettings" android:layout_width="match_parent" android:layout_height="48dp"
+            android:text="保存" android:textSize="15sp" android:layout_marginTop="10dp" />
+    </LinearLayout>
+</ScrollView>
