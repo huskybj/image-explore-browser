@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="10dp">
+
+    <TextView android:id="@+id/artTitle"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="选择作品页" android:textSize="16sp" android:textStyle="bold"
+        android:textColor="@color/text" android:paddingBottom="6dp" />
+
+    <ListView android:id="@+id/artList"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:divider="#E0E0E0" android:dividerHeight="1dp" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingTop="8dp">
+        <Button android:id="@+id/artAll" android:layout_width="0dp" android:layout_height="46dp"
+            android:layout_weight="1" android:text="全选" android:textSize="14sp" />
+        <Button android:id="@+id/artNone" android:layout_width="0dp" android:layout_height="46dp"
+            android:layout_weight="1" android:text="全不选" android:textSize="14sp" />
+        <Button android:id="@+id/artClose" android:layout_width="0dp" android:layout_height="46dp"
+            android:layout_weight="1" android:text="关闭" android:textSize="14sp" />
+        <Button android:id="@+id/artNext" android:layout_width="0dp" android:layout_height="46dp"
+            android:layout_weight="1.4" android:text="探索图片" android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>
