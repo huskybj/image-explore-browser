@@ -1,0 +1,9 @@
+<resources>
+    <string-array name="formats">
+        <item>全部</item>
+        <item>jpg</item>
+        <item>png</item>
+        <item>gif</item>
+        <item>webp</item>
+    </string-array>
+</resources>
