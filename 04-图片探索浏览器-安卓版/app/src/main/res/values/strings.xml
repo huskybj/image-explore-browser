@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">图片探索浏览器</string>
+    <string name="author">作者：散步的哈士奇，只为你最简单的需求而做！</string>
+    <string name="go">前往</string>
+    <string name="explore_urls">探索网址</string>
+    <string name="explore_images">探索图片</string>
+    <string name="download">图片下载</string>
+    <string name="stop">停止</string>
+    <string name="settings">设置</string>
+    <string name="status_ready">打开 Pixiv 列表页 → 探索网址 → 探索图片 → 图片下载</string>
+</resources>
