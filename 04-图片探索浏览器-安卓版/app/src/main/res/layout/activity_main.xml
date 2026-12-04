@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <!-- 标题栏：名称 + 作者声明（与电脑版一致） -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/colorPrimary"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/author"
+            android:textColor="#E8F5E9"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- 网址输入 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/panel"
+        android:padding="6dp">
+        <EditText
+            android:id="@+id/urlEdit"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:hint="输入网址，如 https://www.pixiv.net"
+            android:inputType="textUri"
+            android:singleLine="true"
+            android:textSize="14sp"
+            android:importantForAutofill="no" />
+        <Button
+            android:id="@+id/goBtn"
+            android:layout_width="72dp"
+            android:layout_height="46dp"
+            android:text="@string/go"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <!-- 四个主功能按钮：可横向滚动，按钮高度 46dp 便于触控 -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/panel"
+        android:scrollbars="none">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="6dp">
+            <Button android:id="@+id/btnExploreUrls" android:layout_width="104dp" android:layout_height="46dp"
+                android:text="@string/explore_urls" android:textSize="14sp" />
+            <Button android:id="@+id/btnExploreImages" android:layout_width="104dp" android:layout_height="46dp"
+                android:text="@string/explore_images" android:textSize="14sp" />
+            <Button android:id="@+id/btnDownload" android:layout_width="104dp" android:layout_height="46dp"
+                android:text="@string/download" android:textSize="14sp" />
+            <Button android:id="@+id/btnStop" android:layout_width="80dp" android:layout_height="46dp"
+                android:text="@string/stop" android:textSize="14sp" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- 缩放 + 设置 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/panel"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="6dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="缩放" android:textSize="14sp" android:textColor="@color/text" />
+        <Button android:id="@+id/btnZoomOut" android:layout_width="52dp" android:layout_height="42dp"
+            android:text="−" android:textSize="20sp" />
+        <TextView android:id="@+id/zoomText" android:layout_width="62dp" android:layout_height="wrap_content"
+            android:gravity="center" android:text="100%" android:textSize="15sp" android:textColor="@color/text" />
+        <Button android:id="@+id/btnZoomIn" android:layout_width="52dp" android:layout_height="42dp"
+            android:text="＋" android:textSize="20sp" />
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <Button android:id="@+id/btnSettings" android:layout_width="86dp" android:layout_height="42dp"
+            android:text="@string/settings" android:textSize="14sp" />
+    </LinearLayout>
+
+    <WebView
+        android:id="@+id/webView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/statusText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="32dp"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:background="@color/panel"
+        android:text="@string/status_ready"
+        android:textColor="@color/muted"
+        android:textSize="12sp" />
+</LinearLayout>
