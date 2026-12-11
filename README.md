@@ -2,16 +2,16 @@
 
 > 作者：散步的哈士奇，只为你最简单的需求而做！
 
-12 款绿色小工具，Windows + Android 双平台。特点是**轻量、触发即运行、不常驻后台**——双击就用，用完就走，不跟您的电脑抢资源。
+一批绿色小工具，Windows + Android 双平台。特点是**轻量、触发即运行、不常驻后台**——双击就用，用完就走，不跟您的电脑抢资源。
 
 ## 快速下载
 
-**最新安装包（12 款 exe / apk，全部在 Release 页面）：**
+**最新安装包（exe / apk，全部在 Release 页面）：**
 
 👉 [https://github.com/huskybj/image-explore-browser/releases/tag/v1.0](https://github.com/huskybj/image-explore-browser/releases/tag/v1.0)
 
 > 国内用户如果 GitHub 下载慢，请看 [Gitee 镜像指南](GITEE-MIRROR.md)。
-> 下载文件名用英文编号（01～12），每个文件对应哪款软件、SHA256 校验值，都在 Release 说明的对照表里。
+> 下载文件名用英文编号，每个文件对应哪款软件、SHA256 校验值，都在 Release 说明的对照表里。
 
 ## 软件一览
 
@@ -40,7 +40,7 @@
 
 ## 源码说明
 
-- `01-简单浏览器` ~ `04-图片探索浏览器-安卓版`：4 款主力软件的脱敏源码
+- `01-简单浏览器` ~ `04-图片探索浏览器-安卓版`：几款主力软件的脱敏源码
 - `05-停简单批量导入工具`：停车场批量导入工具 v5.1 源码（内置 API Key 已改 `CHANGE_ME`；官方模板含业务数据，未随源码上传，详见目录内 README）
 - 所有源码已清理：签名密钥库（`.jks`）、本机 SDK 配置（`local.properties`）、API Key、密码等均已剔除或替换为 `CHANGE_ME` 占位符
 - 构建方式见各目录下的 `README` / `build.bat`
