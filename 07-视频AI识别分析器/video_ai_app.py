@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-视频 AI 识别分析器  v1.1
+视频 AI 识别分析器  v1.2
 ==========================================
 · 按设定间隔取帧，AI 识别 人物/车辆/动物/其他，记录日期时间
 · 支持画面选定区域（ROI）过滤，只关心区域内的目标
 · 内置预览播放器，可跳转到任一识别时间点观看
 · 按时间点截取片段、拍照、导出记录
 · 纯 CPU(ONNX) 推理，低配置也能跑
+· v1.2：新增 TS 传输流支持（.ts/.m2ts/.tsv）与大文件/长视频时间戳加固
 · v1.1：新增识别档位（快速/标准/精细/超精细）、按类别去重、切片推理，减少漏检
 """
 import os
@@ -25,8 +26,11 @@ from tkinter import ttk, filedialog, messagebox
 from ai_core import Detector, GROUPS, PROFILES, PROFILE_NAMES
 from scanner import Scanner, RecordStore, imwrite_unicode, fmt_ms, fmt_ms_short
 
-APP_TITLE = "视频 AI 识别分析器  v1.1"
-VERSION = "v1.1"
+APP_TITLE = "视频 AI 识别分析器  v1.2"
+VERSION = "v1.2"
+
+# 支持导入的视频后缀（含 TS 传输流：.ts / .m2ts / .tsv）
+VIDEO_PATTERN = "*.mp4 *.avi *.mkv *.mov *.flv *.wmv *.m4v *.ts *.m2ts *.tsv"
 
 # ---------- 资源路径 ----------
 def resource_path(rel):
@@ -164,7 +168,7 @@ class PlayerPanel(tk.LabelFrame):
     def on_open(self, path=None):
         if not path:
             path = filedialog.askopenfilename(
-                title="打开视频", filetypes=[("视频文件", "*.mp4 *.avi *.mkv *.mov *.flv *.wmv *.m4v"), ("所有文件", "*.*")])
+                title="打开视频", filetypes=[("视频文件", VIDEO_PATTERN), ("所有文件", "*.*")])
         if not path:
             return
         self.load(path)
@@ -518,7 +522,7 @@ class App:
     def choose_video(self):
         path = filedialog.askopenfilename(
             title="选择要识别的视频",
-            filetypes=[("视频文件", "*.mp4 *.avi *.mkv *.mov *.flv *.wmv *.m4v"), ("所有文件", "*.*")])
+            filetypes=[("视频文件", VIDEO_PATTERN), ("所有文件", "*.*")])
         if not path:
             return
         self.video_path = path
@@ -622,13 +626,18 @@ class App:
 
     # 回调（识别线程 → UI 线程，用 after 转发）
     def _cb_started(self, dur_ms, total, fps, step):
-        self.root.after(0, lambda: self.lbl_prog.config(text="总时长 %s" % fmt_ms_short(dur_ms)))
+        text = ("总时长 %s" % fmt_ms_short(dur_ms)) if dur_ms > 0 else "时长未知（流式/TS），按已处理时间显示"
+        self.root.after(0, lambda: self.lbl_prog.config(text=text))
 
     def _cb_progress(self, cur, dur, fi, total):
         def ui():
             if dur > 0:
                 self.prog["value"] = min(100, cur / dur * 100)
-            self.lbl_prog.config(text="%s / %s" % (fmt_ms_short(cur), fmt_ms_short(dur)))
+                self.lbl_prog.config(text="%s / %s" % (fmt_ms_short(cur), fmt_ms_short(dur)))
+            else:
+                # TS 流帧数未知：进度条按已处理帧数近似推进，文字显示已处理时间
+                self.prog["value"] = min(100, (fi % 100000) / 1000.0)
+                self.lbl_prog.config(text="已处理 %s（时长未知）" % fmt_ms_short(cur))
         self.root.after(0, ui)
 
     def _cb_found(self, count, video_ms, groups, detail, snap):
@@ -713,7 +722,7 @@ def selftest():
         results.append((name, bool(cond), extra))
     from ai_core import (Detector, class_to_group, class_to_label, nms, letterbox,
                          make_slices, PROFILES, DEVICE_IDS)
-    from scanner import RecordStore, fmt_ms
+    from scanner import RecordStore, fmt_ms, calc_video_ms
     chk("COCO 映射-人物", class_to_group(0) == "人物")
     chk("COCO 映射-车辆", class_to_group(2) == "车辆" and class_to_group(5) == "车辆")
     chk("COCO 映射-动物", class_to_group(15) == "动物" and class_to_group(16) == "动物")
@@ -727,6 +736,12 @@ def selftest():
     canvas, r, px, py = letterbox(np.zeros((480, 640, 3), np.uint8), 640)
     chk("letterbox 尺寸", canvas.shape == (640, 640, 3) and r == 1.0)
     chk("时间格式化", fmt_ms(3661500) == "01:01:01.500")
+    # TS / 大文件时间戳
+    chk("TS时间戳-归一化", calc_video_ms(90000, 90000, 0, 50, 25) == 0.0)
+    chk("TS时间戳-正常递增", abs(calc_video_ms(94000, 90000, 1, 50, 25) - 4000) < 1)
+    chk("TS时间戳-跳变回退", calc_video_ms(1, 90000, 5, 50, 25) == 10000.0)
+    chk("TS时间戳-POS无效", calc_video_ms(0, 0, 3, 50, 25) == 6000.0)
+    chk("TS时间戳-长视频漂移", calc_video_ms(9.0e7 + 3600000, 9.0e7, 100, 50, 25) == 200000.0)
     db = os.path.join(tempfile.gettempdir(), "_va_selftest.db")
     if os.path.exists(db): os.remove(db)
     st = RecordStore(db)

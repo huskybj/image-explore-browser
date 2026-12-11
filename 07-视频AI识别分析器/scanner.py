@@ -39,6 +39,27 @@ def fmt_ms_short(ms):
     return "%02d:%02d:%02d" % (h, m, s)
 
 
+def calc_video_ms(pos_ms, pos_base, sample_idx, step, fps, prev_ms=-1.0):
+    """
+    稳健计算视频内时间点（毫秒）—— 大文件 / TS 传输流专用。
+
+    TS 常见的两个坑：
+      1. PTS 不从 0 开始（可能从几秒甚至几十小时起算）→ 用 pos_base 归一化；
+      2. POS_MSEC 不递增 / 跳变 / 恒为 0 → 回退到「采样序号 × 间隔」推算。
+
+    sample_idx: 第几次采样（从 0 开始），step: 每次采样跨过的帧数。
+    """
+    frame_ms = (sample_idx * step / fps * 1000.0) if fps > 0 else 0.0
+    if pos_ms and pos_ms > 0:
+        v = float(pos_ms) - float(pos_base)
+        # 合理性：非负、不倒退、与帧推算偏差不超过「2秒 + 5%」；
+        # 5% 允许长视频里帧率/丢帧造成的累积漂移，同时挡住 TS 时间戳的荒谬跳变。
+        tolerance = 2000.0 + frame_ms * 0.05
+        if v >= 0 and v >= prev_ms - 1.0 and abs(v - frame_ms) <= tolerance:
+            return v
+    return frame_ms
+
+
 class RecordStore:
     """SQLite + CSV 双写，线程安全（写操作加锁）。"""
 
@@ -166,6 +187,9 @@ class Scanner:
             self._emit("started", duration_ms, total, fps, step)
 
             frame_idx = 0
+            sample_idx = 0            # 第几次采样，用于稳健时间推算
+            pos_base = None           # 首帧 POS_MSEC，用于 TS 时间戳归一化
+            prev_video_ms = -1.0
             last_emit = time.time()
             while not self._stop.is_set():
                 # 暂停：低频轮询，不占用 CPU
@@ -188,9 +212,13 @@ class Scanner:
                     break
                 frame_idx += 1
 
-                video_ms = cap.get(cv2.CAP_PROP_POS_MSEC)
-                if not video_ms or video_ms <= 0:
-                    video_ms = frame_idx / fps * 1000.0
+                pos_ms = cap.get(cv2.CAP_PROP_POS_MSEC)
+                if pos_base is None and pos_ms and pos_ms > 0:
+                    pos_base = pos_ms   # 记住首帧时间戳基准（TS 常不从 0 开始）
+                video_ms = calc_video_ms(
+                    pos_ms, pos_base or 0.0, sample_idx, step, fps, prev_video_ms)
+                prev_video_ms = video_ms
+                sample_idx += 1
 
                 dets = self.detector.detect(frame, roi)
                 # 过滤低置信度 + 指定大类
@@ -230,7 +258,7 @@ class Scanner:
                 # 让出时间片给 UI，避免界面假死
                 time.sleep(0.003)
 
-            self._emit("progress", min(video_ms if 'video_ms' in dir() else 0, duration_ms),
+            self._emit("progress", video_ms if 'video_ms' in dir() else 0,
                        duration_ms, frame_idx, total)
             self._emit("done", self.finished_count, self._stop.is_set())
         except Exception as e:
